@@ -1,20 +1,66 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import * as React from "react";
+import { NavigationContainer } from "@react-navigation/native";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { Provider as PaperProvider } from "react-native-paper";
+import HomeScreen from "./src/screens/HomeScreen";
+import DetailScreen from "./src/screens/DetailScreen";
+import FavoritesScreen from "./src/screens/FavoriteScreen";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
-export default function App() {
+type PokemonStackParamList = {
+  Home: undefined;
+  Detail: { name: string };
+};
+
+const Tab = createBottomTabNavigator();
+const PokemonStack = createNativeStackNavigator<PokemonStackParamList>();
+
+function PokemonStackNavigator() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <PokemonStack.Navigator>
+      <PokemonStack.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{ title: "Pokémons" }}
+      />
+      <PokemonStack.Screen
+        name="Detail"
+        component={DetailScreen}
+        options={{ title: "Detalhes" }}
+      />
+    </PokemonStack.Navigator>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  return (
+    <PaperProvider>
+      <NavigationContainer>
+        <Tab.Navigator
+          screenOptions={({ route }) => ({
+            tabBarIcon: ({ color, size }) => {
+              const iconName = route.name === "Pokémons" ? "pokeball" : "star";
+              return (
+                <MaterialCommunityIcons
+                  name={iconName}
+                  size={size}
+                  color={color}
+                />
+              );
+            },
+            tabBarActiveTintColor: "#e91e63",
+            tabBarInactiveTintColor: "gray",
+          })}
+        >
+          <Tab.Screen
+            name="Pokémons"
+            component={PokemonStackNavigator}
+            options={{ headerShown: false }}
+          />
+          <Tab.Screen name="Favoritos" component={FavoritesScreen} />
+        </Tab.Navigator>
+      </NavigationContainer>
+    </PaperProvider>
+  );
+}
